@@ -1,8 +1,8 @@
 import { Router } from 'express';
 const router = Router();
 import { sign } from 'jsonwebtoken';
-import { findOne, create } from '../models/User';
-import { protect } from '../middleware/authMiddleware';
+import { findOne, create } from '../models/User.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 // Generate JWT
 const generateToken = (id) => {

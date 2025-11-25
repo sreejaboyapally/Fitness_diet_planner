@@ -1,7 +1,7 @@
 import { Router } from 'express';
 const router = Router();
-import { find, create, findById, findByIdAndUpdate } from '../models/DietPlan';
-import { protect } from '../middleware/authMiddleware';
+import { find, create, findById, findByIdAndUpdate } from '../models/DietPlan.js';
+import { protect } from '../middleware/authMiddleware.js';
 
 // @desc    Get diet plans
 // @route   GET /api/diet

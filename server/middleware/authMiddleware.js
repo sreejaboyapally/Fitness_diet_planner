@@ -1,7 +1,7 @@
 import { verify } from 'jsonwebtoken';
-import User from '../models/User';
+import User from '../models/User.js';
 
-const protect = async (req, res, next) => {
+export const protect = async (req, res, next) => {
     let token;
 
     if (
@@ -27,4 +27,4 @@ const protect = async (req, res, next) => {
     }
 };
 
-export default { protect };
+
