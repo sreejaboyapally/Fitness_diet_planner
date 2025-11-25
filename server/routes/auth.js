@@ -1,12 +1,12 @@
-const express = require('express');
-const router = express.Router();
-const jwt = require('jsonwebtoken');
-const User = require('../models/User');
-const { protect } = require('../middleware/authMiddleware');
+import { Router } from 'express';
+const router = Router();
+import { sign } from 'jsonwebtoken';
+import { findOne, create } from '../models/User';
+import { protect } from '../middleware/authMiddleware';
 
 // Generate JWT
 const generateToken = (id) => {
-    return jwt.sign({ id }, process.env.JWT_SECRET, {
+    return sign({ id }, process.env.JWT_SECRET, {
         expiresIn: '30d',
     });
 };
@@ -18,13 +18,13 @@ router.post('/register', async (req, res) => {
     const { name, email, password, age, gender, height, weight, activityLevel } = req.body;
 
     try {
-        const userExists = await User.findOne({ email });
+        const userExists = await findOne({ email });
 
         if (userExists) {
             return res.status(400).json({ message: 'User already exists' });
         }
 
-        const user = await User.create({
+        const user = await create({
             name,
             email,
             password,
@@ -57,7 +57,7 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
     try {
-        const user = await User.findOne({ email });
+        const user = await findOne({ email });
 
         if (user && (await user.matchPassword(password))) {
             res.json({
@@ -81,4 +81,4 @@ router.get('/me', protect, async (req, res) => {
     res.status(200).json(req.user);
 });
 
-module.exports = router;
+export default router;

@@ -1,6 +1,6 @@
-const mongoose = require('mongoose');
+import { Schema, model } from 'mongoose';
 
-const foodItemSchema = new mongoose.Schema({
+const foodItemSchema = new Schema({
     name: { type: String, required: true },
     calories: { type: Number, required: true },
     protein: { type: Number, required: true }, // in grams
@@ -8,9 +8,9 @@ const foodItemSchema = new mongoose.Schema({
     fat: { type: Number, required: true }, // in grams
 });
 
-const dietPlanSchema = new mongoose.Schema({
+const dietPlanSchema = new Schema({
     user: {
-        type: mongoose.Schema.Types.ObjectId,
+        type: Schema.Types.ObjectId,
         ref: 'User',
         required: true,
     },
@@ -46,6 +46,6 @@ dietPlanSchema.pre('save', function (next) {
     next();
 });
 
-const DietPlan = mongoose.model('DietPlan', dietPlanSchema);
+const DietPlan = model('DietPlan', dietPlanSchema);
 
-module.exports = DietPlan;
+export default DietPlan;
