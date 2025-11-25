@@ -1,0 +1,15 @@
+file:///C:/Users/kandu/OneDrive/Desktop/P/aiFT/server/test_bcrypt.js:3
+import { genSalt } from 'bcryptjs';
+         ^^^^^^^
+SyntaxError: Named export 'genSalt' not found. The requested module 'bcryptjs' is a CommonJS module, which may not support all module.exports as named exports.
+CommonJS modules can always be imported via the default export, for example using:
+
+import pkg from 'bcryptjs';
+const { genSalt } = pkg;
+
+    at #_instantiate (node:internal/modules/esm/module_job:254:21)
+    at async ModuleJob.run (node:internal/modules/esm/module_job:363:5)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:702:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.8.0

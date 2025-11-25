@@ -1,5 +1,6 @@
 import { Schema, model } from 'mongoose';
-import { genSalt, hash, compare } from 'bcryptjs';
+import bcryptjs from 'bcryptjs';
+const { genSalt, hash, compare } = bcryptjs;
 
 const userSchema = new Schema({
     name: {

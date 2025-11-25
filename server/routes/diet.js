@@ -1,6 +1,6 @@
 import { Router } from 'express';
 const router = Router();
-import { find, create, findById, findByIdAndUpdate } from '../models/DietPlan.js';
+import DietPlan from '../models/DietPlan.js';
 import { protect } from '../middleware/authMiddleware.js';
 
 // @desc    Get diet plans
@@ -8,7 +8,7 @@ import { protect } from '../middleware/authMiddleware.js';
 // @access  Private
 router.get('/', protect, async (req, res) => {
     try {
-        const dietPlans = await find({ user: req.user.id });
+        const dietPlans = await DietPlan.find({ user: req.user.id });
         res.status(200).json(dietPlans);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -20,7 +20,7 @@ router.get('/', protect, async (req, res) => {
 // @access  Private
 router.post('/', protect, async (req, res) => {
     try {
-        const dietPlan = await create({
+        const dietPlan = await DietPlan.create({
             user: req.user.id,
             items: req.body.items,
         });
@@ -35,7 +35,7 @@ router.post('/', protect, async (req, res) => {
 // @access  Private
 router.put('/:id', protect, async (req, res) => {
     try {
-        const dietPlan = await findById(req.params.id);
+        const dietPlan = await DietPlan.findById(req.params.id);
 
         if (!dietPlan) {
             return res.status(404).json({ message: 'Diet plan not found' });
@@ -51,7 +51,7 @@ router.put('/:id', protect, async (req, res) => {
             return res.status(401).json({ message: 'User not authorized' });
         }
 
-        const updatedDietPlan = await findByIdAndUpdate(
+        const updatedDietPlan = await DietPlan.findByIdAndUpdate(
             req.params.id,
             req.body,
             { new: true }
@@ -68,7 +68,7 @@ router.put('/:id', protect, async (req, res) => {
 // @access  Private
 router.delete('/:id', protect, async (req, res) => {
     try {
-        const dietPlan = await findById(req.params.id);
+        const dietPlan = await DietPlan.findById(req.params.id);
 
         if (!dietPlan) {
             return res.status(404).json({ message: 'Diet plan not found' });
