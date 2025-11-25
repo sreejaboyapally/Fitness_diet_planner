@@ -2,6 +2,7 @@ import { Schema, model } from 'mongoose';
 
 const foodItemSchema = new Schema({
     name: { type: String, required: true },
+    weight: { type: Number, required: true }, // in grams
     calories: { type: Number, required: true },
     protein: { type: Number, required: true }, // in grams
     carbs: { type: Number, required: true }, // in grams

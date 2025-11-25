@@ -3,7 +3,7 @@ import axios from 'axios';
 
 const Dashboard = ({ user, setUser }) => {
     const [dietPlans, setDietPlans] = useState([]);
-    const [newFood, setNewFood] = useState({ name: '', calories: '', protein: '', carbs: '', fat: '' });
+    const [newFood, setNewFood] = useState({ name: '', weight: '', protein: '', carbs: '', fat: '' });
     const [showAdd, setShowAdd] = useState(false);
 
     useEffect(() => {
@@ -32,12 +32,22 @@ const Dashboard = ({ user, setUser }) => {
             const config = {
                 headers: { Authorization: `Bearer ${user.token}` },
             };
+
+            // Calculate calories: (Protein * 4) + (Carbs * 4) + (Fat * 9)
+            const protein = Number(newFood.protein);
+            const carbs = Number(newFood.carbs);
+            const fat = Number(newFood.fat);
+            const calculatedCalories = (protein * 4) + (carbs * 4) + (fat * 9);
+
             const { data } = await axios.post('http://localhost:5000/api/diet', {
-                items: [newFood]
+                items: [{
+                    ...newFood,
+                    calories: calculatedCalories
+                }]
             }, config);
             setDietPlans([...dietPlans, data]);
             setShowAdd(false);
-            setNewFood({ name: '', calories: '', protein: '', carbs: '', fat: '' });
+            setNewFood({ name: '', weight: '', protein: '', carbs: '', fat: '' });
         } catch (error) {
             console.error(error);
         }
@@ -86,7 +96,7 @@ const Dashboard = ({ user, setUser }) => {
                             <div className="lg:col-span-2">
                                 <input placeholder="Food Name" value={newFood.name} onChange={e => setNewFood({ ...newFood, name: e.target.value })} className="input-minimal" required />
                             </div>
-                            <input type="number" placeholder="Calories" value={newFood.calories} onChange={e => setNewFood({ ...newFood, calories: e.target.value })} className="input-minimal" required />
+                            <input type="number" placeholder="Weight (g)" value={newFood.weight} onChange={e => setNewFood({ ...newFood, weight: e.target.value })} className="input-minimal" required />
                             <input type="number" placeholder="Protein (g)" value={newFood.protein} onChange={e => setNewFood({ ...newFood, protein: e.target.value })} className="input-minimal" required />
                             <input type="number" placeholder="Carbs (g)" value={newFood.carbs} onChange={e => setNewFood({ ...newFood, carbs: e.target.value })} className="input-minimal" required />
                             <input type="number" placeholder="Fat (g)" value={newFood.fat} onChange={e => setNewFood({ ...newFood, fat: e.target.value })} className="input-minimal" required />
