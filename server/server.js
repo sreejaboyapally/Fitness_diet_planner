@@ -1,9 +1,8 @@
+import 'dotenv/config';
 import express, { json } from 'express';
 import { connect } from 'mongoose';
 import cors from 'cors';
-import { config } from 'dotenv';
 
-config();
 
 if (!process.env.JWT_SECRET) {
     console.error('FATAL ERROR: JWT_SECRET is not defined in .env file');
