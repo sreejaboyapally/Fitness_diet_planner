@@ -21,10 +21,7 @@ app.use(cors());
 app.use(json());
 
 // Database Connection
-connect(process.env.MONGO_URI || 'mongodb://localhost:27017/fitness-diet-planner', {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-})
+connect(process.env.MONGO_URI || 'mongodb://localhost:27017/fitness-diet-planner')
     .then(() => console.log('MongoDB Connected'))
     .catch(err => console.error('MongoDB Connection Error:', err));
 
