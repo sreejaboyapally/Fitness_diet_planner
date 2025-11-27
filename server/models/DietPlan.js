@@ -2,7 +2,7 @@ import { Schema, model } from 'mongoose';
 
 const foodItemSchema = new Schema({
     name: { type: String, required: true },
-    weight: { type: Number, required: true }, // in grams
+    weight: { type: String, required: true }, // in grams or description
     calories: { type: Number, required: true },
     protein: { type: Number, required: true }, // in grams
     carbs: { type: Number, required: true }, // in grams
@@ -39,12 +39,11 @@ const dietPlanSchema = new Schema({
 });
 
 // Calculate totals before saving
-dietPlanSchema.pre('save', function (next) {
+dietPlanSchema.pre('save', async function () {
     this.totalCalories = this.items.reduce((acc, item) => acc + item.calories, 0);
     this.totalProtein = this.items.reduce((acc, item) => acc + item.protein, 0);
     this.totalCarbs = this.items.reduce((acc, item) => acc + item.carbs, 0);
     this.totalFat = this.items.reduce((acc, item) => acc + item.fat, 0);
-    next();
 });
 
 const DietPlan = model('DietPlan', dietPlanSchema);
