@@ -99,6 +99,43 @@ router.delete('/:id', protect, async (req, res) => {
     }
 });
 
+// @desc    Delete specific food item from diet plan
+// @route   DELETE /api/diet/:id/item/:itemId
+// @access  Private
+router.delete('/:id/item/:itemId', protect, async (req, res) => {
+    try {
+        const dietPlan = await DietPlan.findById(req.params.id);
+
+        if (!dietPlan) {
+            return res.status(404).json({ message: 'Diet plan not found' });
+        }
+
+        // Check for user
+        if (!req.user) {
+            return res.status(401).json({ message: 'User not found' });
+        }
+
+        // Make sure the logged in user matches the diet plan user
+        if (dietPlan.user.toString() !== req.user.id) {
+            return res.status(401).json({ message: 'User not authorized' });
+        }
+
+        // Remove item
+        const initialLength = dietPlan.items.length;
+        dietPlan.items = dietPlan.items.filter(item => item._id.toString() !== req.params.itemId);
+
+        if (dietPlan.items.length === initialLength) {
+            return res.status(404).json({ message: 'Item not found in diet plan' });
+        }
+
+        await dietPlan.save(); // This triggers the pre-save hook to recalculate totals
+
+        res.status(200).json(dietPlan);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+});
+
 // @desc    Calculate nutrients using Gemini API
 // @route   POST /api/diet/calculate
 // @access  Private
@@ -111,16 +148,16 @@ router.post('/calculate', protect, async (req, res) => {
 
     try {
         console.log("Using API Key:", process.env.GEMINI_API_KEY ? process.env.GEMINI_API_KEY.substring(0, 5) + "..." : "undefined");
-        const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+        const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
         const prompt = `Calculate the approximate calories, protein (g), carbs (g), and fat (g) for ${weight} of ${foodName}. 
         Return ONLY a JSON object with the following keys: "calories", "protein", "carbs", "fat". 
         Do not include any markdown formatting or backticks. 
         Example output: {"calories": 100, "protein": 5, "carbs": 10, "fat": 2}`;
 
         const result = await model.generateContent(prompt);
-        const response = await result.response;
+        const response = result.response;
         const text = response.text();
-        
+
         // Clean up the text to ensure it's valid JSON
         const jsonStr = text.replace(/```json/g, '').replace(/```/g, '').trim();
         const nutrientData = JSON.parse(jsonStr);
