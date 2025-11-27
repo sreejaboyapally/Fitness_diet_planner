@@ -45,9 +45,9 @@ const userSchema = new Schema({
 });
 
 // Encrypt password using bcrypt
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
     if (!this.isModified('password')) {
-        next();
+        return;
     }
     const salt = await genSalt(10);
     this.password = await hash(this.password, salt);
