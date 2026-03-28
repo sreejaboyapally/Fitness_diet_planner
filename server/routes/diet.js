@@ -136,6 +136,96 @@ router.delete('/:id/item/:itemId', protect, async (req, res) => {
     }
 });
 
+// @desc    Get food recommendations based on remaining calories
+// @route   GET /api/diet/recommend
+// @access  Private
+router.get('/recommend', protect, async (req, res) => {
+    try {
+        const user = req.user;
+
+        // 1. Calculate TDEE (Mifflin-St Jeor Equation)
+        let bmr;
+        if (user.gender === 'male') {
+            bmr = 10 * user.weight + 6.25 * user.height - 5 * user.age + 5;
+        } else {
+            bmr = 10 * user.weight + 6.25 * user.height - 5 * user.age - 161;
+        }
+
+        let activityMultiplier;
+        switch (user.activityLevel) {
+            case 'sedentary': activityMultiplier = 1.2; break;
+            case 'light': activityMultiplier = 1.375; break;
+            case 'moderate': activityMultiplier = 1.55; break;
+            case 'active': activityMultiplier = 1.725; break;
+            case 'very_active': activityMultiplier = 1.9; break;
+            default: activityMultiplier = 1.2;
+        }
+
+        const tdee = Math.round(bmr * activityMultiplier);
+
+        // 2. Calculate Consumed Calories Today
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // Find diet plan for today (created >= today 00:00:00)
+        // Note: This assumes one diet plan per day or we take the latest. 
+        // Based on previous code, it seems we might have multiple or one. 
+        // Let's assume we want to sum up ALL diet plans for today if there are multiple, 
+        // or just find the one for today. 
+        // The previous code `DietPlan.find({ user: req.user.id })` returns all.
+        // Let's find one for today or create a logic to sum if needed.
+        // For simplicity and typical app logic, we'll assume one plan per day or we just find the one that matches today's date string if we stored it that way, 
+        // but the model has `date: { type: Date, default: Date.now }`.
+        // So we search for entries >= today start and < tomorrow start.
+
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const dietPlans = await DietPlan.find({
+            user: user.id,
+            date: { $gte: today, $lt: tomorrow }
+        });
+
+        // Sum up total calories from all plans found for today (in case there are multiple entries)
+        const consumed = dietPlans.reduce((acc, plan) => acc + plan.totalCalories, 0);
+
+        const remaining = tdee - consumed;
+
+        // 3. Get Recommendations from Gemini
+        let recommendations = [];
+        if (remaining > 100) { // Only recommend if there's a reasonable amount left
+            const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+            const prompt = `Suggest 5 healthy Indian food items or meals that I can eat. I have ${remaining} calories left for the day. 
+             My goal is to stay healthy. 
+             Return ONLY a JSON array of objects, where each object has "name" (string), "calories" (number), "protein" (number), "carbs" (number), "fat" (number).
+             Do not include any markdown formatting or backticks.
+             Example: [{"name": "Dal Tadka (1 bowl)", "calories": 180, "protein": 8, "carbs": 20, "fat": 6}]`;
+
+            const result = await model.generateContent(prompt);
+            const response = result.response;
+            const text = response.text();
+            const jsonStr = text.replace(/```json/g, '').replace(/```/g, '').trim();
+            try {
+                recommendations = JSON.parse(jsonStr);
+            } catch (e) {
+                console.error("Failed to parse Gemini response", text);
+                // Fallback or empty recommendations
+            }
+        }
+
+        res.status(200).json({
+            tdee,
+            consumed,
+            remaining,
+            recommendations
+        });
+
+    } catch (error) {
+        console.error("Recommendation Error:", error);
+        res.status(500).json({ message: 'Failed to get recommendations' });
+    }
+});
+
 // @desc    Calculate nutrients using Gemini API
 // @route   POST /api/diet/calculate
 // @access  Private

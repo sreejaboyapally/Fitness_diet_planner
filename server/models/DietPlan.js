@@ -7,6 +7,11 @@ const foodItemSchema = new Schema({
     protein: { type: Number, required: true }, // in grams
     carbs: { type: Number, required: true }, // in grams
     fat: { type: Number, required: true }, // in grams
+    mealType: {
+        type: String,
+        enum: ['breakfast', 'lunch', 'dinner', 'snack'],
+        default: 'snack'
+    }
 });
 
 const dietPlanSchema = new Schema({

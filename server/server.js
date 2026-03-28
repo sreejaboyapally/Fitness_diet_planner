@@ -28,9 +28,11 @@ connect(process.env.MONGO_URI || 'mongodb://localhost:27017/fitness-diet-planner
 // Routes
 import authRoutes from './routes/auth.js';
 import dietRoutes from './routes/diet.js';
+import chatRoutes from './routes/chat.js';
 
 app.use('/api/auth', authRoutes);
 app.use('/api/diet', dietRoutes);
+app.use('/api/chat', chatRoutes);
 
 app.get('/', (req, res) => {
     res.send('Fitness Diet Planner API is running');
